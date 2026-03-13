@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLFFY | Not Afraid - Eminem (B1)</title>
+    <!-- Tailwind CSS com Paleta Urbana Configurada -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'spotify-green': '#1DB954',
+                        'spotify-green-hover': '#1ed760',
+                        'spotify-black': '#121212',
+                        'spotify-base': '#000000',
+                        'spotify-surface': '#181818',
+                        'spotify-surface-hover': '#282828',
+                        'spotify-text-base': '#a7a7a7',
+                        'spotify-text-highlight': '#ffffff',
+                        'lyric-bg': '#1e293b', /* Slate 800 para a sensação de asfalto urbano */
+                        'eminem-amber': '#f59e0b', /* Âmbar urbano de rua */
+                        'eminem-amber-hover': '#d97706'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --spotify-green: #1DB954;
+            --spotify-green-hover: #1ed760;
+            --spotify-black: #121212;
+            --spotify-base: #000000;
+            --spotify-surface: #181818;
+            --spotify-surface-hover: #282828;
+            --spotify-text-base: #a7a7a7;
+            --spotify-text-highlight: #ffffff;
+            --lyric-bg: #1e293b; 
+            --eminem-amber: #f59e0b;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--spotify-base);
+            color: var(--spotify-text-base);
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Estrutura Principal */
+        .app-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            height: calc(100vh - 90px);
+        }
+
+        .sidebar {
+            width: 240px;
+            background-color: var(--spotify-base);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 12px;
+            flex-shrink: 0;
+        }
+
+        .main-view {
+            flex: 1;
+            /* Gradiente inspirado na estética do betão urbano */
+            background: linear-gradient(180deg, #334155 0%, var(--spotify-black) 100%);
+            border-radius: 12px;
+            margin: 8px 8px 0 0;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .player-bar {
+            height: 90px;
+            background-color: var(--spotify-surface);
+            border-top: 1px solid #282828;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 50;
+        }
+        
+        /* Navegação */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            color: var(--spotify-text-base);
+            font-weight: 700;
+            font-size: 14px;
+            transition: color 0.2s;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .nav-item:hover { color: var(--spotify-text-highlight); }
+        .nav-item.active { color: var(--spotify-text-highlight); background-color: var(--spotify-surface-hover); border-left: 3px solid var(--eminem-amber); }
+
+        /* Botões */
+        .play-btn-large {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--spotify-green);
+            color: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(29, 185, 84, 0.3);
+        }
+        .play-btn-large:hover { background-color: var(--spotify-green-hover); transform: scale(1.08); box-shadow: 0 12px 20px rgba(29, 185, 84, 0.5); }
+
+        /* Botão Brilhante de Confirmação (Âmbar) */
+        .btn-confirm-glow {
+            background-color: var(--eminem-amber);
+            color: black;
+            font-weight: 900;
+            padding: 16px 40px;
+            border-radius: 500px;
+            text-transform: uppercase;
+            font-size: 16px;
+            letter-spacing: 2px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-confirm-glow:hover {
+            background-color: #d97706;
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.6);
+        }
+        .btn-confirm-glow:disabled {
+            background-color: #333;
+            color: #666;
+            box-shadow: none;
+            transform: none;
+            cursor: not-allowed;
+        }
+        
+        @keyframes pulse-amber-glow {
+            0% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(245, 158, 11, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
+        }
+        .animate-pulse-amber-glow { animation: pulse-amber-glow 2s infinite ease-in-out; }
+
+        /* Classe de Sucesso Absoluto */
+        .bg-success-glow {
+            background-color: var(--spotify-green) !important;
+            color: black !important;
+            border-color: var(--spotify-green) !important;
+            box-shadow: 0 0 30px rgba(29, 185, 84, 0.8) !important;
+            transition: all 0.3s ease !important;
+        }
+        .bg-success-glow p, .bg-success-glow span, .bg-success-glow div, .bg-success-glow i, .bg-success-glow h3 { 
+            color: black !important; 
+            text-shadow: none !important;
+        }
+
+        /* Classe de Erro */
+        .bg-error-glow {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.8) !important;
+            transition: all 0.3s ease !important;
+        }
+
+        /* Elementos Visuais das Letras da Música */
+        .lyric-line {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        @media (max-width: 768px) { .lyric-line { font-size: 1.8rem; } }
+        
+        .lyric-inactive { color: rgba(255, 255, 255, 0.3); }
+        .lyric-active { color: var(--spotify-text-highlight); text-shadow: 0 4px 20px rgba(245, 158, 11, 0.3); }
+        
+        .lyric-blank {
+            display: inline-block;
+            min-width: 140px;
+            border-bottom: 4px solid var(--eminem-amber);
+            color: var(--eminem-amber);
+            text-align: center;
+            padding: 0 10px;
+            margin: 0 5px;
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+        .lyric-blank.filled {
+            border-bottom-color: var(--eminem-amber);
+            text-shadow: 0 0 20px rgba(245, 158, 11, 0.6);
+            color: white;
+        }
+
+        /* Estilo das Opções (Pills) */
+        .option-pill {
+            background: rgba(0,0,0,0.6);
+            border: 2px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+        .option-pill:hover {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: var(--eminem-amber);
+            transform: translateY(-2px);
+        }
+        .option-pill.selected {
+            background: var(--eminem-amber);
+            color: black;
+            border-color: var(--eminem-amber);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+        }
+
+        /* Visualização Imersiva das Cápsulas */
+        .immersive-view {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 90px;
+            background: linear-gradient(180deg, var(--lyric-bg) 0%, #000000 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.3, 0, 0, 1);
+        }
+        .immersive-view.active { transform: translateY(0); }
+
+        /* Barra de Rolagem Personalizada */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.5); }
+
+        /* Barra de Progresso do Player */
+        .progress-bar { width: 100%; height: 4px; background: #333; border-radius: 2px; cursor: pointer; position: relative; }
+        .progress-fill { height: 100%; background: var(--spotify-text-highlight); border-radius: 2px; width: 0%; transition: width 0.1s linear; }
+        .progress-bar:hover .progress-fill { background: var(--spotify-green); }
+        .progress-bar:hover .progress-fill::after {
+            content: ''; position: absolute; right: -5px; top: -4px; width: 12px; height: 12px;
+            background: white; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- RECIPIENTE PRINCIPAL -->
+    <div class="app-container">
+        <!-- BARRA LATERAL -->
+        <nav class="sidebar">
+            <div class="mb-8 px-3 text-white flex items-center gap-2">
+                <div class="w-8 h-8 bg-spotify-green rounded-full flex items-center justify-center text-black font-black italic text-lg shadow-[0_0_15px_rgba(29,185,84,0.5)]">W</div>
+                <span class="text-2xl font-black tracking-tighter">WOLFFY</span>
+            </div>
+            <ul class="space-y-2">
+                <li class="nav-item active"><i class="fa-solid fa-house text-xl w-6"></i> Home</li>
+                <li class="nav-item"><i class="fa-solid fa-magnifying-glass text-xl w-6"></i> Search</li>
+                <li class="nav-item"><i class="fa-solid fa-book-open text-xl w-6"></i> Your Library</li>
+            </ul>
+            <div class="mt-8 pt-6 border-t border-gray-800">
+                <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4 px-3">Study Playlists</p>
+                <ul class="space-y-3 px-3 text-sm font-semibold">
+                    <li class="hover:text-white cursor-pointer transition text-gray-500">A1 - Lady Gaga & Bruno Mars</li>
+                    <li class="text-white cursor-pointer transition">B1 - Eminem (Not Afraid)</li>
+                    <li class="hover:text-white cursor-pointer transition text-gray-500">B1 - Iron Maiden (Wasted Years)</li>
+                    <li class="hover:text-white cursor-pointer transition text-gray-500">B2 - Linkin Park (In the End)</li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- ÁREA PRINCIPAL -->
+        <main class="main-view shadow-2xl" id="main-dashboard">
+            <!-- Cabeçalho ao Estilo Capa de Álbum -->
+            <div class="p-8 pt-16 flex flex-col md:flex-row items-end gap-6 bg-gradient-to-t from-black/80 to-transparent">
+                <div class="w-48 h-48 md:w-60 md:h-60 shadow-[0_15px_40px_rgba(245,158,11,0.2)] flex-shrink-0 group relative overflow-hidden bg-slate-900 rounded-xl border border-slate-700">
+                    <!-- Imagem Urbana de Hip-Hop -->
+                    <div class="w-full h-full flex flex-col items-center justify-center text-center p-4 bg-[url('https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80')] bg-cover bg-blend-overlay bg-black/60 group-hover:bg-black/40 transition-all duration-700">
+                        <span class="text-[10px] font-bold text-eminem-amber tracking-[0.3em] mb-2 uppercase drop-shadow-md">WOLFFY B1</span>
+                        <h2 class="text-4xl font-black text-white italic tracking-tighter shadow-black drop-shadow-lg leading-tight">NOT<br><span class="text-zinc-300">AFRAID</span></h2>
+                        <span class="text-gray-400 font-bold text-[10px] mt-4 uppercase tracking-widest"></span>
+                    </div>
+                    <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i class="fa-solid fa-play text-5xl text-eminem-amber"></i>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2 pb-2">
+                    <span class="text-sm font-bold tracking-widest uppercase text-white"><i class="fa-solid fa-fire text-eminem-amber mr-1"></i> Interactive Masterclass • B1</span>
+                    <h1 class="text-5xl md:text-7xl font-black tracking-tighter text-white mb-2 leading-none drop-shadow-lg">Not Afraid</h1>
+                    <div class="flex items-center gap-3 text-sm font-bold flex-wrap">
+                        <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center border border-slate-600"><i class="fa-solid fa-microphone-lines text-[10px] text-gray-300"></i></div>
+                        <span class="text-white hover:underline cursor-pointer">Eminem</span>
+                        <span class="text-gray-400">• Theme: Overcoming & Resilience</span>
+                        <span class="text-eminem-amber font-bold">• Focus: Modals (Will, Can, Have To)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="px-8 mt-6">
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed font-medium max-w-4xl shadow-black drop-shadow-lg border-l-4 border-eminem-amber pl-4">
+                    Embark on a journey of personal redemption and inner strength. 
+                    Master <span class="text-white font-bold italic">Modals of Intention, Ability, and Necessity</span> (Will, Can, Have To) across 25 dynamic capsules as you express your future goals and commitments.
+                </p>
+            </div>
+
+            <!-- Barra de Ações -->
+            <div class="px-8 py-6 flex items-center gap-6 mt-2">
+                <div class="play-btn-large" onclick="startMasterclass()">
+                    <i class="fa-solid fa-play ml-1"></i>
+                </div>
+                <i class="fa-regular fa-heart text-3xl text-eminem-amber cursor-pointer transition hover:scale-110"></i>
+                <i class="fa-solid fa-ellipsis text-2xl text-gray-400 hover:text-white cursor-pointer transition"></i>
+            </div>
+
+            <!-- GRELHA DE CÁPSULAS MINIMALISTAS (25 ITENS) -->
+            <div class="px-8 pb-20 pt-4">
+                <h3 class="text-white font-bold text-xl mb-6 tracking-tight flex items-center gap-2">
+                    <i class="fa-solid fa-road text-slate-400"></i> 25 Learning Capsules
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="capsules-container">
+                    <!-- Injetado via JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- VISUALIZAÇÃO IMERSIVA DAS CÁPSULAS -->
+        <div class="immersive-view" id="exercise-view">
+            <header class="p-6 flex justify-between items-center bg-transparent z-10 border-b border-white/5">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-black/40 rounded-xl flex items-center justify-center shadow-lg border border-slate-700 backdrop-blur-sm" id="ex-icon-container">
+                        <i class="fa-solid fa-music text-eminem-amber text-xl" id="ex-header-icon"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold tracking-widest text-eminem-amber mb-0.5" id="ex-subtitle">MODULE TYPE</p>
+                        <h2 class="text-xl font-bold text-white tracking-tight" id="ex-title">Capsule Title</h2>
+                    </div>
+                </div>
+                <button onclick="closeExercise()" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 text-white transition backdrop-blur-md">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </header>
+
+            <!-- pb-32 garante que o conteúdo termina em segurança acima da barra flutuante -->
+            <div class="flex-grow flex flex-col p-8 pb-32 overflow-y-auto relative" id="exercise-content">
+                <!-- Conteúdo Injetado via JS -->
+            </div>
+
+            <!-- Barra de Feedback Flutuante (Suporta botão de ação manual) -->
+            <div id="feedback-bar" class="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-[90%] max-w-3xl py-4 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-50 flex items-center justify-between px-6 transition-all duration-400 ease-out border-2 opacity-0 translate-y-12 pointer-events-none backdrop-blur-xl">
+                <!-- Feedback Injetado -->
+            </div>
+        </div>
+    </div>
+
+    <!-- LEITOR INFERIOR -->
+    <div class="player-bar">
+        <div class="flex items-center gap-4 w-1/3">
+            <div class="w-14 h-14 bg-slate-800 rounded shadow flex items-center justify-center text-gray-500 overflow-hidden border border-slate-700">
+                <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover opacity-80" alt="Cover">
+            </div>
+            <div class="flex flex-col">
+                <span class="text-sm font-bold text-white hover:underline cursor-pointer">Not Afraid (B1)</span>
+                <span class="text-xs text-gray-400 hover:underline cursor-pointer">Eminem</span>
+            </div>
+            <i class="fa-solid fa-heart text-spotify-green cursor-pointer ml-4"></i>
+        </div>
+
+        <div class="flex flex-col items-center justify-center w-1/3 gap-2">
+            <div class="flex items-center gap-6 text-gray-400">
+                <i class="fa-solid fa-shuffle hover:text-white cursor-pointer transition"></i>
+                <i class="fa-solid fa-backward-step hover:text-white cursor-pointer transition text-xl"></i>
+                <div class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center cursor-pointer hover:scale-105 transition shadow-[0_0_10px_rgba(255,255,255,0.3)]" onclick="toggleGlobalPlay()">
+                    <i class="fa-solid fa-play ml-0.5" id="global-play-icon"></i>
+                </div>
+                <i class="fa-solid fa-forward-step hover:text-white cursor-pointer transition text-xl"></i>
+                <i class="fa-solid fa-repeat text-spotify-green cursor-pointer transition"></i>
+            </div>
+            <div class="flex items-center gap-2 w-full max-w-md text-xs text-gray-400 font-mono">
+                <span id="player-time-current">0:00</span>
+                <div class="progress-bar group">
+                    <div class="progress-fill group-hover:bg-eminem-amber" id="player-progress"></div>
+                </div>
+                <span>4:08</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 w-1/3 text-gray-400">
+            <i class="fa-solid fa-microphone text-eminem-amber cursor-pointer transition" title="Capsule Mode Active"></i>
+            <i class="fa-solid fa-list-ul hover:text-white cursor-pointer transition"></i>
+            <i class="fa-solid fa-volume-high hover:text-white cursor-pointer transition"></i>
+            <div class="w-24 h-1 bg-gray-600 rounded-full cursor-pointer"><div class="w-1/2 h-full bg-white rounded-full hover:bg-eminem-amber"></div></div>
+        </div>
+    </div>
+
+    <!-- LÓGICA DAS CÁPSULAS B1 (EMINEM) COM 25 EXERCÍCIOS E AVANÇO MANUAL -->
+    <script>
+        // Array com os 25 Exercícios do Nível B1
+        const modules = [
+            // PARTE 1: A Coragem
+            { id: 'cap-1', title: 'Song Context', desc: 'Listen to the chorus and fill in the missing words of courage.', tag: 'Spotify Lyrics', icon: 'fa-headphones', type: 'lyrics', lines: [ { text: "I'm not ____ to take a stand", active: true, target: "afraid" }, { text: "Everybody come take my ____", active: true, target: "hand" }, { text: "We'll walk this road ____, through the storm", active: true, target: "together" } ], options: ["together", "afraid", "alone", "hand"] },
+            { id: 'cap-2', title: 'Grammar Studio', desc: 'Master Modals: Will (Intention), Can (Ability), Have to (Necessity).', tag: 'B1 Grammar', icon: 'fa-link', type: 'grammar', question: "To express a strong personal necessity to change your life for the better, you should say: 'I ________ change my habits.'", options: [ { text: "can", correct: false }, { text: "have to", correct: true }, { text: "will", correct: false } ] },
+            { id: 'cap-3', title: 'Vocabulary Vault', desc: 'Understand powerful idioms used in urban contexts.', tag: 'Meaning Lab', icon: 'fa-brain', type: 'vocab', question: "What does it mean to <strong>'take a stand'</strong>?", options: [ { text: "To firmly express your opinion and defend your beliefs.", correct: true }, { text: "To stand up from a chair very quickly.", correct: false }, { text: "To run away from a difficult situation.", correct: false } ] },
+            { id: 'cap-4', title: 'Facing Fears', desc: 'Discuss recent challenges you have successfully overcome.', tag: 'Speaking Arena 1', icon: 'fa-hand-fist', type: 'arena', prompt: "What is a fear you have recently faced, and how did you overcome it?", director: "Express your personal journey of resilience. Mention what you had to do (necessity) and what you can do now (ability).", starters: [ "I used to be afraid of...", "I realized that I have to...", "Now I know I can..." ] },
+            { id: 'cap-5', title: 'Your Road', desc: 'Make a firm commitment to your future self.', tag: 'Speaking Arena 2', icon: 'fa-road', type: 'arena', prompt: "If you could promise one thing to your future self, what will it be?", director: "Use modals correctly: State a firm commitment (I will), talk about goals (I can), and identify essential actions (I have to).", starters: [ "I will promise my future self that...", "I think I can achieve...", "To do this, I have to focus on..." ] },
+
+            // PARTE 2: A Decisão
+            { id: 'cap-6', title: 'The Decision', desc: 'Complete the lyrics about personal choices.', tag: 'Spotify Lyrics', icon: 'fa-music', type: 'lyrics', lines: [ {text: "It was my ____ to get clean", active: true, target: "decision"}, {text: "I did it for ____", active: true, target: "me"} ], options: ["decision", "fault", "me", "you"] },
+            { id: 'cap-7', title: 'Grammar: Will', desc: 'Using WILL for strong personal intentions.', tag: 'B1 Grammar', icon: 'fa-bolt', type: 'grammar', question: "Which sentence expresses a strong future intention or personal promise?", options: [ {text: "I will never go back to my old habits.", correct: true}, {text: "I can never go back to my old habits.", correct: false}, {text: "I have to never go back.", correct: false} ] },
+            { id: 'cap-8', title: 'Urban Slang', desc: 'Understand the meaning of "getting clean".', tag: 'Meaning Lab', icon: 'fa-book-open', type: 'vocab', question: "In the context of the song, what does <strong>'get clean'</strong> mean?", options: [ {text: "To take a shower after a concert.", correct: false}, {text: "To overcome addiction or toxic habits.", correct: true}, {text: "To organize your bedroom.", correct: false} ] },
+            { id: 'cap-9', title: 'Tough Choices', desc: 'Speak about a hard choice you made.', tag: 'Speaking Arena', icon: 'fa-balance-scale', type: 'arena', prompt: "What is a difficult decision you had to make recently?", director: "Use 'had to' for past necessity and explain why it was important.", starters: ["I had to decide between...", "It was a tough choice, but I had to...", "Looking back, I can see that..."] },
+            { id: 'cap-10', title: 'Breaking Point', desc: 'Complete the lyrics about reaching the limit.', tag: 'Spotify Lyrics', icon: 'fa-headphones', type: 'lyrics', lines: [ {text: "I just ____ keep living this way", active: true, target: "can't"}, {text: "So starting ____", active: true, target: "today"}, {text: "I'm breaking out of this cage", active: false} ], options: ["can't", "won't", "today", "tomorrow"] },
+
+            // PARTE 3: Quebrando a Rotina
+            { id: 'cap-11', title: 'Grammar: Can vs Can\'t', desc: 'Expressing inability or frustration.', tag: 'B1 Grammar', icon: 'fa-link', type: 'grammar', question: "How do you express that you are physically or mentally unable to continue a bad situation?", options: [ {text: "I don't have to live this way.", correct: false}, {text: "I won't live this way.", correct: false}, {text: "I can't keep living this way.", correct: true} ] },
+            { id: 'cap-12', title: 'Metaphors', desc: 'What does the "cage" represent?', tag: 'Meaning Lab', icon: 'fa-key', type: 'vocab', question: "Eminem says: 'I'm breaking out of this <strong>cage</strong>'. What is the cage?", options: [ {text: "A literal prison cell.", correct: false}, {text: "His negative thoughts and limitations.", correct: true}, {text: "A recording studio.", correct: false} ] },
+            { id: 'cap-13', title: 'Breaking Out', desc: 'Speak about escaping a negative routine.', tag: 'Speaking Arena', icon: 'fa-person-running', type: 'arena', prompt: "Is there a routine or habit you want to 'break out' of?", director: "Talk about your intentions for the future using 'will' and 'can'.", starters: ["I feel like I'm in a cage when...", "I will break out of this by...", "I know I can change because..."] },
+            { id: 'cap-14', title: 'Guiding Light', desc: 'Complete the lyrics about helping others.', tag: 'Spotify Lyrics', icon: 'fa-music', type: 'lyrics', lines: [ {text: "I'll ____ you to the end", active: true, target: "guide"}, {text: "I'm standing my ____", active: true, target: "ground"} ], options: ["guide", "follow", "ground", "stage"] },
+            { id: 'cap-15', title: 'Grammar: Don\'t Have To', desc: 'Understanding lack of necessity.', tag: 'B1 Grammar', icon: 'fa-bolt', type: 'grammar', question: "If you want to tell someone that it is NOT necessary for them to face their problems alone, you say:", options: [ {text: "You can't face this alone.", correct: false}, {text: "You don't have to face this alone.", correct: true}, {text: "You won't face this alone.", correct: false} ] },
+
+            // PARTE 4: Manter a Posição
+            { id: 'cap-16', title: 'Standing Your Ground', desc: 'Understand defensive idioms.', tag: 'Meaning Lab', icon: 'fa-shield-halved', type: 'vocab', question: "What does it mean to <strong>'stand your ground'</strong>?", options: [ {text: "To refuse to change your opinion or give up.", correct: true}, {text: "To literally stand on the floor without moving.", correct: false}, {text: "To run away when someone attacks you.", correct: false} ] },
+            { id: 'cap-17', title: 'Lending a Hand', desc: 'Speak about supporting a friend.', tag: 'Speaking Arena', icon: 'fa-handshake-angle', type: 'arena', prompt: "How can you support a friend who is going through a tough time?", director: "Use modals of ability (can) and necessity (have to) to offer help.", starters: ["I can support my friend by...", "We have to listen to them when...", "I will always try to..."] },
+            { id: 'cap-18', title: 'The Storm', desc: 'Fill in the final lyrical metaphors.', tag: 'Spotify Lyrics', icon: 'fa-headphones', type: 'lyrics', lines: [ {text: "We'll walk this road ____", active: true, target: "together"}, {text: "Through the ____", active: true, target: "storm"}, {text: "Whatever weather, cold or warm", active: false} ], options: ["together", "alone", "storm", "rain"] },
+            { id: 'cap-19', title: 'Grammar: Will vs Can', desc: 'Differentiating promise from ability.', tag: 'B1 Grammar', icon: 'fa-link', type: 'grammar', question: "Which sentence is a PROMISE of support?", options: [ {text: "I can help you through the storm.", correct: false}, {text: "I will help you through the storm.", correct: true}, {text: "I have to help you.", correct: false} ] },
+            { id: 'cap-20', title: 'Weathering the Storm', desc: 'Understand weather metaphors.', tag: 'Meaning Lab', icon: 'fa-cloud-bolt', type: 'vocab', question: "What does going <strong>'through the storm'</strong> signify in the song?", options: [ {text: "Walking outside while it is raining.", correct: false}, {text: "Getting your clothes wet.", correct: false}, {text: "Enduring very difficult times and surviving.", correct: true} ] },
+
+            // PARTE 5: A Limpeza
+            { id: 'cap-21', title: 'Surviving the Storm', desc: 'Speak about your resilience.', tag: 'Speaking Arena', icon: 'fa-umbrella', type: 'arena', prompt: "Tell us about a 'storm' (difficult time) you survived. What did you learn?", director: "Use past tenses for the story, and modals (can/will) for the lessons learned.", starters: ["The biggest storm in my life was...", "I had to be strong because...", "Now I know that I can..."] },
+            { id: 'cap-22', title: 'Cleaning the Mess', desc: 'Complete the lyrics about taking responsibility.', tag: 'Spotify Lyrics', icon: 'fa-music', type: 'lyrics', lines: [ {text: "I'm ____ up my mess", active: true, target: "cleaning"}, {text: "It's time to put my life back ____", active: true, target: "together"} ], options: ["cleaning", "making", "together", "apart"] },
+            { id: 'cap-23', title: 'Grammar: Have to', desc: 'Expressing strong obligations.', tag: 'B1 Grammar', icon: 'fa-bolt', type: 'grammar', question: "If you made a mistake and it is your personal obligation to fix it, you say:", options: [ {text: "I have to clean up my mess.", correct: true}, {text: "I can clean up my mess.", correct: false}, {text: "I will clean up my mess.", correct: false} ] },
+            { id: 'cap-24', title: 'Face Your Demons', desc: 'Understand deep psychological idioms.', tag: 'Meaning Lab', icon: 'fa-ghost', type: 'vocab', question: "What does it mean to <strong>'face your demons'</strong>?", options: [ {text: "To watch a scary movie.", correct: false}, {text: "To confront your own flaws, fears, or traumas.", correct: true}, {text: "To argue with a bad person.", correct: false} ] },
+            { id: 'cap-25', title: 'The Legacy', desc: 'Final reflection on the module.', tag: 'Speaking Arena', icon: 'fa-crown', type: 'arena', prompt: "After mastering this Eminem module, what will you do differently in your life?", director: "Make your final commitments using 'I will', 'I can', and 'I have to'.", starters: ["From now on, I will...", "I realize that I have to...", "I am not afraid because I can..."] }
+        ];
+
+        let currentModuleIndex = 0;
+        let isPlaying = false;
+        let progressInterval;
+        let selectedLyricWord = null;
+        let currentLyricLineIndex = 0;
+
+        function renderCapsules() {
+            const container = document.getElementById('capsules-container');
+            container.innerHTML = modules.map((mod, index) => {
+                const isCompleted = mod.completed;
+                const borderClass = isCompleted ? 'border-spotify-green/70' : 'border-slate-700 hover:border-eminem-amber/50';
+                const iconBgClass = isCompleted ? 'bg-spotify-green text-black' : 'bg-black/40 text-eminem-amber group-hover:bg-eminem-amber group-hover:text-black';
+                const checkMark = isCompleted ? '<div class="absolute top-4 right-4 text-spotify-green animate-fade-in"><i class="fa-solid fa-circle-check text-xl"></i></div>' : '';
+                
+                return `
+                <div class="bg-slate-800/80 backdrop-blur-md hover:bg-slate-700 border ${borderClass} rounded-2xl p-6 cursor-pointer transition-all duration-300 group flex flex-col h-full shadow-lg hover:shadow-[0_0_20px_rgba(245,158,11,0.15)] relative overflow-hidden" onclick="startModule(${index})">
+                    
+                    ${checkMark}
+                    <!-- Brilho decorativo no fundo -->
+                    <div class="absolute -right-6 -top-6 w-32 h-32 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-amber-500/10 transition-colors"></div>
+
+                    <div class="w-12 h-12 rounded-xl ${iconBgClass} flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-all shadow-md border border-slate-600">
+                        <i class="fa-solid ${mod.icon}"></i>
+                    </div>
+                    
+                    <h3 class="text-white font-black text-xl mb-2 tracking-tight">${mod.title}</h3>
+                    <p class="text-gray-400 text-sm mb-8 flex-grow leading-relaxed">${mod.desc}</p>
+                    
+                    <div class="flex justify-between items-center mt-auto pt-4 border-t border-slate-700">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-black/40 px-3 py-1.5 rounded border border-slate-700">${mod.tag}</span>
+                        <div class="w-8 h-8 rounded-full ${isCompleted ? 'bg-spotify-green' : 'bg-eminem-amber'} text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0 shadow-lg">
+                            <i class="fa-solid ${isCompleted ? 'fa-check' : 'fa-play ml-0.5'} text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function toggleGlobalPlay() {
+            const icon = document.getElementById('global-play-icon');
+            const progress = document.getElementById('player-progress');
+            const timeDisplay = document.getElementById('player-time-current');
+            
+            isPlaying = !isPlaying;
+            
+            if (isPlaying) {
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+                
+                let width = parseFloat(progress.style.width) || 0;
+                let seconds = 0;
+                
+                progressInterval = setInterval(() => {
+                    width += 0.05;
+                    seconds += 0.15; 
+                    if (width > 100) width = 0;
+                    progress.style.width = width + '%';
+                    
+                    const m = Math.floor(seconds / 60);
+                    const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+                    timeDisplay.innerText = `${m}:${s}`;
+                }, 100);
+            } else {
+                icon.classList.remove('fa-pause');
+                icon.classList.add('fa-play');
+                clearInterval(progressInterval);
+            }
+        }
+
+        function startMasterclass() {
+            startModule(0);
+            if(!isPlaying) toggleGlobalPlay();
+        }
+
+        function startModule(index) {
+            currentModuleIndex = index;
+            const module = modules[index];
+            
+            document.getElementById('ex-subtitle').innerText = module.tag;
+            document.getElementById('ex-title').innerText = module.title;
+            document.getElementById('ex-header-icon').className = `fa-solid ${module.icon} text-eminem-amber text-xl`;
+            
+            document.getElementById('exercise-view').classList.add('active');
+            
+            renderQuestion();
+        }
+
+        function closeExercise() {
+            document.getElementById('exercise-view').classList.remove('active');
+            hideFeedback();
+        }
+
+        function nextModule() {
+            if(currentModuleIndex + 1 < modules.length) {
+                startModule(currentModuleIndex + 1);
+            } else {
+                closeExercise();
+            }
+        }
+
+        function renderQuestion() {
+            const module = modules[currentModuleIndex];
+            const content = document.getElementById('exercise-content');
+            content.innerHTML = '';
+            hideFeedback();
+
+            if (module.type === 'lyrics') renderSpotifyLyrics(module);
+            if (module.type === 'vocab' || module.type === 'grammar') renderQuiz(module);
+            if (module.type === 'arena') renderArena(module);
+        }
+
+        // --- CÁPSULA TIPO: LETRAS DA MÚSICA ---
+        function renderSpotifyLyrics(module) {
+            selectedLyricWord = null;
+            
+            currentLyricLineIndex = module.lines.findIndex(l => l.active && !l.solved);
+            
+            if (currentLyricLineIndex === -1) {
+                finishModule();
+                return;
+            }
+
+            const activeLine = module.lines[currentLyricLineIndex];
+            const content = document.getElementById('exercise-content');
+            
+            let lyricsHtml = module.lines.map((line, idx) => {
+                if (line.active) {
+                    const parts = line.text.split('____');
+                    if (line.solved) {
+                        return `<div class="lyric-line lyric-inactive my-4">${parts[0]} <span class="text-eminem-amber drop-shadow-md">${line.target}</span> ${parts[1] || ''}</div>`;
+                    } else if (idx === currentLyricLineIndex) {
+                        return `
+                            <div class="lyric-line lyric-active my-4 scale-105 origin-left">
+                                ${parts[0]} <span id="lyric-blank" class="lyric-blank bg-slate-800/50">...</span> ${parts[1] || ''}
+                            </div>
+                        `;
+                    } else {
+                        return `<div class="lyric-line lyric-inactive my-4 opacity-40">${parts[0]} ____ ${parts[1] || ''}</div>`;
+                    }
+                } else {
+                    return `<div class="lyric-line lyric-inactive my-4 opacity-40">${line.text}</div>`;
+                }
+            }).join('');
+
+            let optionsHtml = module.options.map(opt => `
+                <button onclick="selectLyricOption('${opt}')" class="option-pill" id="opt-${opt}">
+                    ${opt}
+                </button>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="w-full max-w-4xl mx-auto flex flex-col h-full animate-fade-in pt-6">
+                    <p class="text-eminem-amber text-sm font-bold uppercase tracking-widest mb-8"><i class="fa-solid fa-volume-high mr-2"></i> Listen and complete</p>
+                    <div class="flex-grow flex flex-col justify-center">
+                        ${lyricsHtml}
+                    </div>
+                    
+                    <div class="mt-auto pt-10 pb-4 flex flex-col items-center gap-8 bg-gradient-to-t from-[var(--lyric-bg)] to-transparent">
+                        <div class="flex flex-wrap justify-center gap-4">
+                            ${optionsHtml}
+                        </div>
+                        <button id="btn-confirm-lyrics" onclick="confirmLyrics()" disabled class="btn-confirm-glow animate-pulse-amber-glow">
+                            <i class="fa-solid fa-bolt"></i> Confirm Word
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectLyricOption(word) {
+            selectedLyricWord = word;
+            const blank = document.getElementById('lyric-blank');
+            blank.innerText = word;
+            blank.classList.add('filled', 'bg-transparent');
+            blank.classList.remove('bg-slate-800/50');
+            
+            const module = modules[currentModuleIndex];
+            module.options.forEach(opt => {
+                const el = document.getElementById(`opt-${opt}`);
+                if(el) el.classList.remove('selected');
+            });
+            document.getElementById(`opt-${word}`).classList.add('selected');
+            
+            document.getElementById('btn-confirm-lyrics').disabled = false;
+        }
+
+        function confirmLyrics() {
+            const module = modules[currentModuleIndex];
+            const activeLine = module.lines[currentLyricLineIndex];
+            
+            if (selectedLyricWord === activeLine.target) {
+                document.getElementById('lyric-blank').classList.add('bg-success-glow');
+                document.getElementById(`opt-${selectedLyricWord}`).classList.add('bg-success-glow');
+                
+                // Exibe feedback com botão para avançar manualmente para a próxima linha
+                showFeedback("success", "Correct! You completed the verse.", "advanceLyrics()");
+            } else {
+                showFeedback("error", "Not quite. Think about the message of courage and try again.");
+                setTimeout(hideFeedback, 3000); // Erros continuam a desaparecer sozinhos
+            }
+        }
+
+        function advanceLyrics() {
+            hideFeedback();
+            const module = modules[currentModuleIndex];
+            const activeLine = module.lines[currentLyricLineIndex];
+            activeLine.solved = true;
+            renderSpotifyLyrics(module); 
+        }
+
+        // --- CÁPSULA TIPO: QUIZ MINIMALISTA (Gramática/Vocab) ---
+        function renderQuiz(module) {
+            let optionsHtml = module.options.map((opt, i) => `
+                <div onclick="selectQuizOption(${i})" class="bg-slate-800/60 backdrop-blur-sm hover:bg-slate-700 border border-slate-600 hover:border-eminem-amber rounded-xl p-6 cursor-pointer transition-all duration-300 group flex items-center justify-between shadow-lg" id="quiz-opt-${i}">
+                    <p class="text-white text-xl font-bold group-hover:text-eminem-amber transition-colors">${opt.text}</p>
+                    <div class="w-6 h-6 rounded-full border-2 border-slate-500 group-hover:border-eminem-amber flex items-center justify-center">
+                        <div class="w-3 h-3 rounded-full bg-eminem-amber opacity-0 transition-opacity" id="quiz-dot-${i}"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('exercise-content').innerHTML = `
+                <div class="w-full max-w-3xl mx-auto mt-16 animate-fade-in flex flex-col h-full">
+                    <div class="text-center mb-16">
+                        <div class="w-20 h-20 bg-black/40 rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg border border-amber-500/30">
+                            <i class="fa-solid ${module.icon} text-4xl text-eminem-amber"></i>
+                        </div>
+                        <h3 class="text-3xl md:text-4xl font-black text-white leading-tight">${module.question}</h3>
+                    </div>
+                    
+                    <div class="space-y-4 w-full" id="quiz-options-container">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectQuizOption(index) {
+            const module = modules[currentModuleIndex];
+            const option = module.options[index];
+            const container = document.getElementById('quiz-options-container');
+            
+            container.style.pointerEvents = 'none';
+            
+            const selectedEl = document.getElementById(`quiz-opt-${index}`);
+            const dot = document.getElementById(`quiz-dot-${index}`);
+            
+            dot.style.opacity = '1';
+
+            if (option.correct) {
+                selectedEl.classList.add('bg-success-glow'); 
+                // Exibe feedback com botão para finalizar o módulo manualmente
+                showFeedback("success", "Excellent! You understand the concept perfectly.", "finishModule()");
+            } else {
+                selectedEl.classList.add('bg-error-glow');
+                dot.classList.replace('bg-eminem-amber', 'bg-white');
+                selectedEl.querySelector('.border-2').classList.replace('group-hover:border-eminem-amber', 'border-white');
+                
+                showFeedback("error", "Review the differences and try again.");
+                
+                setTimeout(() => {
+                    hideFeedback();
+                    container.style.pointerEvents = 'auto';
+                    selectedEl.classList.remove('bg-error-glow');
+                    dot.classList.replace('bg-white', 'bg-eminem-amber');
+                    dot.style.opacity = '0';
+                    selectedEl.querySelector('.border-2').classList.replace('border-white', 'group-hover:border-eminem-amber');
+                }, 3000);
+            }
+        }
+
+        // --- CÁPSULA TIPO: ARENA DE SPEAKING ---
+        function renderArena(module) {
+            let startersHtml = module.starters.map(s => `
+                <div class="bg-black/50 border-l-4 border-eminem-amber p-4 rounded-r-lg shadow-[0_4px_15px_rgba(0,0,0,0.3)] hover:bg-black/70 transition-colors">
+                    <p class="text-white font-bold italic text-lg">"${s}"</p>
+                </div>
+            `).join('');
+
+            document.getElementById('exercise-content').innerHTML = `
+                <div class="w-full max-w-6xl mx-auto mt-4 animate-fade-in flex flex-col h-full">
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 flex-grow">
+                        <!-- Lado do Desafio (Prompt) -->
+                        <div class="bg-slate-800/80 p-8 md:p-10 rounded-2xl border border-amber-500/20 relative flex flex-col justify-center shadow-xl backdrop-blur-md">
+                            <div class="absolute -top-4 left-8 bg-slate-700 text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg border border-slate-500">B1 Discussion Prompt</div>
+                            
+                            <div class="w-20 h-20 bg-black/60 rounded-full flex items-center justify-center mb-8 mx-auto relative border border-amber-500/30 shadow-inner">
+                                <i class="fa-solid fa-microphone-lines text-3xl text-eminem-amber animate-pulse"></i>
+                            </div>
+
+                            <p class="text-white text-3xl md:text-4xl font-black italic leading-tight text-center mb-8 tracking-tighter drop-shadow-lg">"${module.prompt}"</p>
+                            
+                            <div class="mt-auto p-5 bg-black/40 border border-slate-700 rounded-xl">
+                                <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-2"><i class="fa-solid fa-crosshairs text-eminem-amber mr-2"></i> Goal</p>
+                                <p class="text-sm text-gray-300 font-medium leading-relaxed">${module.director}</p>
+                            </div>
+                        </div>
+
+                        <!-- Lado do Aluno (Gravação) -->
+                        <div class="flex flex-col justify-center gap-6 transition-all duration-500 bg-slate-900/50 p-8 md:p-10 rounded-2xl border border-slate-700 backdrop-blur-sm" id="podcast-student-side">
+                            <div class="flex items-center gap-3 mb-2 bg-slate-800 w-max px-4 py-2 rounded-full border border-slate-600">
+                                <div class="w-3 h-3 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.8)]"></div>
+                                <p class="text-xs text-gray-300 font-bold uppercase tracking-widest">Speak Out Loud</p>
+                            </div>
+                            
+                            <p class="text-gray-400 text-sm mb-2 leading-relaxed">Use one of these <span class="text-white font-bold border-b border-eminem-amber pb-0.5">Speaking Starters</span> to structure your response about resilience.</p>
+                            
+                            <div class="space-y-3 mb-6 flex-grow flex flex-col justify-center">
+                                ${startersHtml}
+                            </div>
+
+                            <button onclick="finishPodcastSpeaking()" class="btn-confirm-glow animate-pulse-amber-glow w-full justify-center py-5 text-lg shadow-xl mt-auto">
+                                <i class="fa-solid fa-microphone text-xl"></i> I'm Done Speaking
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function finishPodcastSpeaking() {
+            const studentSide = document.getElementById('podcast-student-side');
+            studentSide.classList.add('bg-success-glow');
+            studentSide.classList.remove('bg-slate-900/50', 'border-slate-700');
+            
+            const btn = studentSide.querySelector('button');
+            btn.innerHTML = `<i class="fa-solid fa-check text-2xl"></i> Recorded!`;
+            btn.classList.remove('bg-eminem-amber', 'animate-pulse-amber-glow');
+            btn.classList.add('bg-spotify-green', 'text-black');
+            
+            // Exibe feedback com botão para finalizar o módulo manualmente
+            showFeedback("success", "Great speaking practice! Your message was clearly expressed.", "finishModule()");
+        }
+
+        // --- CONCLUSÃO DA CÁPSULA (AVANÇO 100% MANUAL) ---
+        function finishModule() {
+            hideFeedback();
+            const isLast = currentModuleIndex + 1 >= modules.length;
+            const btnText = isLast ? "Finish Masterclass" : "Next Capsule <i class='fa-solid fa-forward-step ml-2'></i>";
+            const btnAction = isLast ? "closeExercise()" : "nextModule()";
+
+            document.getElementById('exercise-content').innerHTML = `
+                <div class="text-center animate-fade-in flex flex-col items-center justify-center h-full">
+                    <div class="w-28 h-28 bg-spotify-green rounded-full flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(29,185,84,0.6)]">
+                        <i class="fa-solid fa-check text-6xl text-black"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter">Capsule Complete</h2>
+                    <p class="text-lg text-gray-400 mb-12 max-w-md mx-auto">You've successfully mastered this B1 Eminem module.</p>
+                    <button onclick="${btnAction}" class="btn-confirm-glow shadow-xl px-12 py-5 hover:scale-105 transition-transform" style="background-color: var(--spotify-green); color: black;">
+                        ${btnText}
+                    </button>
+                </div>
+            `;
+            
+            modules[currentModuleIndex].completed = true;
+            renderCapsules(); // Atualiza a grid no fundo com o "Check" verde
+        }
+
+        // --- SISTEMA DE FEEDBACK FLUTUANTE (COM BOTÃO DE AÇÃO NO SUCESSO) ---
+        function showFeedback(type, message, okAction = null) {
+            const bar = document.getElementById('feedback-bar');
+            
+            let bgClass = "bg-spotify-green text-black border-spotify-green";
+            let icon = "fa-circle-check";
+            let actionBtn = "";
+            
+            if (type === "error") { 
+                bgClass = "bg-red-600 text-white border-red-500"; 
+                icon = "fa-triangle-exclamation"; 
+            }
+            if (type === "warning") { 
+                bgClass = "bg-yellow-500 text-black border-yellow-400"; 
+                icon = "fa-circle-info"; 
+            }
+
+            // Se for sucesso (okAction fornecido), criamos o botão para avançar (manual)
+            if (okAction) {
+                actionBtn = `<button onclick="${okAction}" class="ml-auto bg-black text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-transform uppercase tracking-widest text-sm shadow-xl border border-white/20">OK <i class="fa-solid fa-arrow-right ml-2"></i></button>`;
+            }
+            
+            // Remove as classes que ocultam e adiciona as que exibem (agora com max-w-3xl para caber o botão)
+            bar.className = `absolute bottom-8 left-1/2 transform -translate-x-1/2 w-[90%] max-w-3xl py-5 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-50 flex items-center justify-between px-8 transition-all duration-500 cubic-bezier(0.175, 0.885, 0.32, 1.275) border-2 opacity-100 translate-y-0 ${bgClass}`;
+            
+            bar.innerHTML = `
+                <div class="flex items-center justify-start gap-5">
+                    <i class="fa-solid ${icon} text-3xl drop-shadow-md"></i>
+                    <h4 class="text-lg font-bold tracking-wide">${message}</h4>
+                </div>
+                ${actionBtn}
+            `;
+        }
+
+        function hideFeedback() {
+            const bar = document.getElementById('feedback-bar');
+            
+            // Reverte para o estado invisível
+            bar.classList.remove('opacity-100', 'translate-y-0');
+            bar.classList.add('opacity-0', 'translate-y-12', 'pointer-events-none');
+        }
+
+        window.onload = () => { renderCapsules(); };
+    </script>
+</body>
+</html>
